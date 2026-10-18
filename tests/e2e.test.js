@@ -275,6 +275,61 @@ async function scrollThrough(page) {
     await ctx.close();
   });
 
+  await test('live API: the guest is asked for once, from the page head, with a shimmer until it arrives', async () => {
+    const { page, ctx } = await newPage(browser, base, { config: { apiUrl: API } });
+    let gets = 0, release;
+    const held = new Promise((r) => { release = r; });
+    await page.route(API + '**', async (route) => {
+      gets++;
+      await held;
+      route.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, guest: { names: ['Ana'], seats: 1, rsvp: null, gift: [] } }) });
+    });
+    await page.goto(base + '/?u=once1');
+    await page.waitForTimeout(300);
+    const loading = await page.$eval('#cover-guest', (el) => ({ ready: el.classList.contains('is-ready'), anim: getComputedStyle(el).animationName }));
+    assert.strictEqual(loading.ready, false);
+    assert.strictEqual(loading.anim, 'shimmer');
+    release();
+    await ready(page);
+    assert.strictEqual(await page.textContent('#cover-guest'), 'Ana');
+    assert.strictEqual(gets, 1);
+    await ctx.close();
+  });
+
+  await test('live API: a returning guest sees their name at once, then the latest from the sheet', async () => {
+    const { page, ctx } = await newPage(browser, base, { config: { apiUrl: API } });
+    let name = 'Ana', release = () => {};
+    await page.route(API + '**', async (route) => {
+      const wait = new Promise((r) => { release = r; });
+      if (name === 'Ana Wijaya') await wait;
+      route.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, guest: { names: [name], seats: 1, rsvp: null, gift: [] } }) });
+    });
+    await page.goto(base + '/?u=back1');
+    await ready(page);
+    name = 'Ana Wijaya'; // the sheet was edited since the last visit
+    await page.reload();
+    await page.waitForSelector('#cover-guest.is-ready');
+    assert.strictEqual(await page.textContent('#cover-guest'), 'Ana', 'remembered name shows before the sheet answers');
+    release();
+    await page.waitForFunction(() => document.getElementById('cover-guest').textContent === 'Ana Wijaya');
+    await ctx.close();
+  });
+
+  await test('live API: a code removed from the sheet forgets the remembered name', async () => {
+    const { page, ctx } = await newPage(browser, base, { config: { apiUrl: API } });
+    let ok = true;
+    await page.route(API + '**', (route) => route.fulfill({ contentType: 'application/json',
+      body: JSON.stringify(ok ? { ok: true, guest: { names: ['Ana'], seats: 1, rsvp: null, gift: [] } } : { ok: false, error: 'not_found' }) }));
+    await page.goto(base + '/?u=gone1');
+    await ready(page);
+    ok = false;
+    await page.reload();
+    await ready(page);
+    assert.strictEqual(await page.textContent('#cover-guest'), 'Family & Friends');
+    assert.strictEqual(await page.evaluate(() => localStorage.getItem('guest-name-gone1')), null);
+    await ctx.close();
+  });
+
   await test('live API: a failed save shows an error and keeps the form usable', async () => {
     const { page, ctx } = await newPage(browser, base, { config: { apiUrl: API } });
     await page.route(API + '**', (route) => route.request().method() === 'GET'

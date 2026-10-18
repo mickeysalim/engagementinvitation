@@ -171,9 +171,16 @@ html { scroll-padding-top: 0; }
   margin: -6px 0 0; max-width: 100%;
   font-family: var(--display); font-weight: 700; font-size: 27px; line-height: 1.18; letter-spacing: -.01em;
   text-wrap: balance; overflow-wrap: anywhere;
-  transition: opacity .4s ease;
+  transition: color .4s ease;
 }
-.has-code .cover__guest:not(.is-ready) { opacity: 0; }
+/* while the name loads: a soft shimmering bar in its place */
+.has-code .cover__guest:not(.is-ready) {
+  width: 220px; max-width: 80%; margin-left: auto; margin-right: auto;
+  color: transparent; border-radius: 10px;
+  background: linear-gradient(90deg, rgba(62,42,30,.06) 25%, rgba(62,42,30,.13) 50%, rgba(62,42,30,.06) 75%) 0 0 / 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
 .cover__guest.is-md { font-size: 23px; }
 .cover__guest.is-sm { font-size: 20px; }
 .cover__eng { font-size: 15px; font-weight: 600; color: var(--jade); }
@@ -523,6 +530,7 @@ html.lightbox-open body { overflow: hidden; }
 
 /* ---------- reduce motion ---------- */
 @media (prefers-reduced-motion: reduce) {
+  .has-code .cover__guest:not(.is-ready) { animation: none; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .js .rv, .js .rv-photo { opacity: 1; transform: none; }

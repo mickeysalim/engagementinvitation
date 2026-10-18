@@ -20,13 +20,29 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&amp;family=Figtree:wght@400;500;600&amp;family=Caveat:wght@600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700&amp;text=%E5%9B%8D&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=5">
+  <link rel="stylesheet" href="assets/css/styles.css?v=6">
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+  <script src="assets/js/config.js?v=6"></script>
   <script>
-    // Marks that scripts run (for scroll reveals) and whether the link has a guest code.
+    // Marks that scripts run (for scroll reveals) and whether the link has a guest code,
+    // and asks the sheet for the guest straight away so the name is back sooner.
     (function () {
       var root = document.documentElement;
       root.classList.add('js');
       if (/[?&]u=[^&]/.test(location.search)) root.classList.add('has-code');
+      try {
+        var cfg = window.ENGAGEMENT_CONFIG || {};
+        var code = (new URLSearchParams(location.search).get('u') || '').trim();
+        if (code && cfg.apiUrl && window.fetch) {
+          window.__guest = {
+            code: code,
+            req: fetch(cfg.apiUrl + (cfg.apiUrl.indexOf('?') < 0 ? '?' : '&') + 'action=guest&code=' + encodeURIComponent(code))
+              .then(function (r) { return r.json(); })
+          };
+          window.__guest.req.catch(function () {});
+        }
+      } catch (e) {}
     })();
   </script>
 </head>
@@ -309,7 +325,6 @@
     </defs>
   </svg>
 
-  <script src="assets/js/config.js?v=5"></script>
-  <script src="assets/js/app.js?v=5"></script>
+  <script src="assets/js/app.js?v=6"></script>
 </body>
 </html>

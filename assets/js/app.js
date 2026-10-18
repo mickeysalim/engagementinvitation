@@ -46,9 +46,10 @@
   }
   function apiGet(c) {
     if (isDemo) return Promise.resolve(demoGuest(c.toLowerCase()));
+    // The page head already started this request; reuse it when it is for the same code.
+    var early = window.__guest && window.__guest.code === c ? window.__guest.req : null;
     var url = CFG.apiUrl + (CFG.apiUrl.indexOf('?') < 0 ? '?' : '&') + 'action=guest&code=' + encodeURIComponent(c);
-    return fetch(url)
-      .then(function (r) { return r.json(); })
+    return (early || fetch(url).then(function (r) { return r.json(); }))
       .then(function (d) { return d && d.ok ? d.guest : null; })
       .catch(function () { return null; });
   }
@@ -441,9 +442,29 @@
   }
 
   /* ---------- go ---------- */
+  // The name from this guest's last visit shows at once; the sheet's answer replaces it when it arrives.
+  var NAME_KEY = 'guest-name-' + code.toLowerCase();
+  var defaultDear = document.querySelector('.cover__dear').textContent;
+  var defaultGuest = $('cover-guest').textContent;
+  var cachedName = null;
+  if (code && !isDemo) {
+    try { cachedName = JSON.parse(local && local.getItem(NAME_KEY) || 'null'); } catch (e) {}
+    if (cachedName && cachedName.names && cachedName.names.length) {
+      setCoverName(cachedName.names, cachedName.title);
+      $('cover-guest').classList.add('is-ready');
+    } else cachedName = null;
+  }
   (code ? apiGet(code) : Promise.resolve(null)).then(function (g) {
     guest = g;
-    if (g && g.names && g.names.length) setCoverName(g.names, g.title);
+    if (g && g.names && g.names.length) {
+      setCoverName(g.names, g.title);
+      if (!isDemo) try { if (local) local.setItem(NAME_KEY, JSON.stringify({ names: g.names, title: g.title || '' })); } catch (e) {}
+    } else if (cachedName) {
+      document.querySelector('.cover__dear').textContent = defaultDear;
+      $('cover-guest').textContent = defaultGuest;
+      $('cover-guest').classList.remove('is-md', 'is-sm');
+      try { if (local) local.removeItem(NAME_KEY); } catch (e) {}
+    }
     $('cover-guest').classList.add('is-ready');
     setupRsvp();
     setupGift();
