@@ -26,7 +26,7 @@ var CONFIG = {
   SHEET_ID: 'PASTE_THE_SHEET_ID_HERE',
   SHEET_NAME: 'Engagement',
   TIMEZONE: 'Asia/Jakarta', // used for the "Updated at" timestamp
-  SITE_URL: 'https://example.vercel.app', // used by createLinks()
+  SITE_URL: 'https://engagement.edmundmickey.site', // used by createLinks()
   CODE_LENGTH: 8,
   CODE_ALPHABET: 'abcdefghjkmnpqrstuvwxyz23456789', // no 0/o, 1/l/i to avoid typos
   LINK_COLUMN_HEADER: 'Link'

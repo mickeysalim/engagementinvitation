@@ -5,7 +5,7 @@ window.ENGAGEMENT_CONFIG = {
   apiUrl: 'https://script.google.com/macros/s/AKfycbwUcRwMra6tdDniOI2Mk1BcnFc2IqpamIBvvbEn3mfVaLOneidtiUbtDheMHstjsz61/exec',
 
   rsvpDeadline: '28 February 2027',
-  mapsUrl: 'https://maps.app.goo.gl/nASqm4FpCSYGGn949',
+  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Riviera+Ballroom+Arena+Lakeside+Sunter+Jakarta',
   storyUrl: 'https://www.instagram.com/p/DcTZTYZD1q9/',
 
   // e.g. 'assets/audio/song.mp3'. The music button stays hidden while this is empty.
@@ -17,6 +17,6 @@ window.ENGAGEMENT_CONFIG = {
     start: '20270320T040000Z',
     end: '20270320T070000Z',
     location: 'Riviera Ballroom, Arena Lakeside, Sunter, Jakarta',
-    details: 'We can’t wait to celebrate with you!\nMap: https://maps.app.goo.gl/nASqm4FpCSYGGn949'
+    details: 'We can’t wait to celebrate with you!\nMap: https://www.google.com/maps/search/?api=1&query=Riviera+Ballroom+Arena+Lakeside+Sunter+Jakarta'
   }
 };
