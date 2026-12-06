@@ -1,6 +1,6 @@
 # Mickey & Edmund · The Engagement
 
-Invitation website for the engagement (Sangjit) of Mickey & Edmund, Saturday 20 March 2027, Riviera Ballroom, Arena Lakeside, Sunter, Jakarta.
+Invitation website for the engagement (Sangjit) of Mickey & Edmund, Saturday 20 March 2027, Marqen Hotel, Kembangan, West Jakarta.
 
 - Static HTML/CSS/JS, no build step, hosted on Vercel.
 - Guest links look like `/?u=<code>`; the page asks a Google Apps Script web app for that one guest's names, seats and RSVP.

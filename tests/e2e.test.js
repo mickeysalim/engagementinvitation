@@ -389,7 +389,7 @@ async function scrollThrough(page) {
   await test('links: Maps and love story open in a new tab', async () => {
     const { page, ctx } = await newPage(browser, base);
     await page.goto(base + '/');
-    assert.strictEqual(await page.getAttribute('#maps', 'href'), 'https://www.google.com/maps/search/?api=1&query=Riviera+Ballroom+Arena+Lakeside+Sunter+Jakarta');
+    assert.strictEqual(await page.getAttribute('#maps', 'href'), 'https://www.google.com/maps/search/?api=1&query=Marqen+Hotel+Kembangan+Jakarta');
     assert.strictEqual(await page.getAttribute('#story', 'href'), 'https://www.instagram.com/p/DcTZTYZD1q9/');
     assert.strictEqual(await page.getAttribute('#story', 'target'), '_blank');
     await ctx.close();
